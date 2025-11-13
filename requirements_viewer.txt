@@ -1,0 +1,5 @@
+# Additional requirements for ScenarioViewer
+# Install with: pip install -r requirements_viewer.txt
+
+dash>=2.14.0
+dash-cytoscape>=0.3.0

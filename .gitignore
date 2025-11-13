@@ -1,0 +1,10 @@
+# created by virtualenv automatically
+bin/
+etc/
+lib/
+share/
+.claude/
+.cadence/
+.idea
+CACHEDIR.TAG
+

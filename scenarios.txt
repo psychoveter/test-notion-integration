@@ -1,0 +1,468 @@
+## ST0 Single Student Single Teacher Real Life
+
+- same as ST1 — but with guessing the Internal representation of teacher
+
+## ST1 Single Student Single Teacher Real Life
+
+**Description**
+
+- We have a teacher
+    - Instruct model
+    - Can execute goals
+    - Text reflection of actions
+- We have a student
+    - Sees teachers text reflection
+    - Sees it’s own observations of teacher’s actions
+    - Doesn’t see internal state of the teacher
+
+Process of scenario:
+
+- Teacher gets instruction
+- Student watches how
+    - teacher performers (накапливает observations of teacher)
+    - teacher sends text or inventory desc or smth
+- Student tries to repeat
+    - Student gets feedback from the teacher (loss from teacher + loss from student observations)
+
+**Shortcuts**
+
+- TB WM + RNN(or transformer) + text mode
+- Allow teacher to see inner state of the student
+
+**Constraints**
+
+- дprojection learning (observations of other —> ego-centric observations)
+
+Future constraints?
+
+- empathy-mirror neurons — WM + layer of Agent-self
+- slot-attention version
+
+**Metrics**
+
+- faster & better learning than RL-baseline
+    - how much reward does bring 1 step + ROC-AUC
+    - Metric of instruction execution quality: step + success rate
+- KL(teacher || student) policy of teacher vs policy of student in the same situation — mse action vs action
+
+**Motivation**
+
+- Observation driven learning
+- Agent-centric
+- Transfer learning
+
+## ST1.5 Multiple Students Single Teacher Real Life
+
+— parallellized st1
+
+**Description**
+
+- Teacher the same as in ST1
+- We have a number of students
+    - They share replay buffer between each other
+
+**Motivation**
+
+- Explore learning process entropy
+
+## ST1.75 Multiple Teachers Single Student Real Life
+
+**Description**
+
+- Teacher the same as in ST1
+- We have a number of students
+    - They share replay buffer between each other
+
+**Motivation**
+
+- Explore learning process entropy
+
+## ST3 Teacher Oldman in a Jail (archived)
+
+**Description**
+
+- We have a closed space (jail)
+- Outside we have agents which can hear and destroy the wall
+- Oldman has to convince the agents to open the door
+    - Non trivial sequence of actions to open the door — env doesn’t reward
+        - Find a key…
+        - Survive…
+
+**Process of scenario**
+
+-
+
+**Motivation**
+
+- Transfer shared representation knowledge
+- Planning & Execution?
+- Distributed execution?
+
+## ISKT1 Internal State Knowledge Transfer
+
+**Description**
+
+- Scenario
+    - Agent Viewer has to explain to agent Receiver the map it sees and inventory it has
+- Agents:
+    - Viewer
+    - Receiver
+    - Receiver has to match the Viewers’ [map+inventory]
+- Process of the scenario
+    - Agents are spawned randomly just not in the same spot
+    - language discovery:
+        - subset of human language
+            - encoder-decoder model, agent to agent transfer 1 snapshot of {map, status (water mana etc), inventory}
+                - agent saw SMTH —> sent to encoder —> encoder provides vector —>
+                    - agent 2 uses CUSTOM-decoder to get that SMTH
+                    - vector into vector2text-decoder to get that SMTH
+            - RL-based training on communication in subset of human language
+                - freezed leader, freezed agent
+                - trainable encoder-decoder communication model, train on RL-signal from the task
+        - Nice-to-have from Lena:
+            - restriction of communication channel
+                - agents only with leader
+                - agent with any agent but cannot transfer some kinds of info
+                - distance of communication (aka amplitude of channel)
+                - ограничение на количество переданной информации
+        -
+- Metrics
+    - Diff between recreated [map + inventory vec] vs original [map + inventory vec]
+- Motivation
+    - basic cooperation or learning scenario
+- Shortcuts
+    - AE
+- Constraints
+    -
+- Proposed way to achieve
+    - AE
+- Experiment config
+    - cratx with comm / nmmo env
+    - random env generation
+- Pre-requisites
+    - zero
+
+## ISKT2.0 Collaborative task execution: adhoc leader, adhoc workers
+
+**Description**
+
+- Scenario
+    - Group of agents execute the given task
+- Agents:
+    - Leader
+        - It knows how to plan
+        - It knows how to make commands to agents
+        - It knows how to collect state (ISKT1) of the agents
+    - Workers
+        - have the same abilities and can execute all actions
+- **ad-hoc agent leader (algo planning + task mgmt) /ad-hoc agent worker**
+    - planning — DAG, communication with api (=вызываем функции на уровне бэкенда)
+    - DAG first, act second
+        - Level 1 таска: collect items → bring to manager, while survive
+        - Level 2 таска: craft/upgrade items → bring to manager, while survive (Dima сделает craft/upgrade-систему + Lena добавит это в ad-hoc)
+        - Level Communication within env (Vladimir’s working on that)
+- **Motivation**
+    - Cooperative goal execution scenario
+    - Learn manager how to plan
+
+- DQN-smth (?) / world-model based smth?
+- condensed representation
+- language (representation —> language)
+- Constraints
+    - ???
+- Metrics
+    - Number of steps to reach the goal
+    - Number agents dead on team
+    - Variability and diversity of plans (?)
+- Proposed way to achieve
+    -
+- Experiment config
+    - craftx with comm / nmmo
+    - meta-parameters:
+        -
+- Pre-requisites
+    - instruct agent
+    - ?survivalist agent?
+
+## ISKT2.1 Collaborative task execution: adhoc leader, ml workers
+
+Description
+
+Consequence of ISKT 2.0 but with RL trained workers
+
+- ( Adhoc**/RL agent/Comm within env**)
+    - ad-hoc agent leader + rl-agent workers single-specialized (skilled)
+        - planning — DAG, communication with api
+
+## ISKT2.1.1 Collaborative task execution: adhoc leader, RL workers unispec
+
+- ad-hoc agent leader + rl-agent workers universal-specialized ///ветка-1
+    - planning — DAG, communication with api
+
+## ISKT2.1.2 Collaborative task execution: adhoc leader, RL workers, singlespec
+
+- ad-hoc agent leader +  rl-agent workers single-specialized (skilled) ///ветка-2
+    - planning — DAG, communication in text within env (ref to ISKT-1)
+    - DAG first, act second
+        - предефайндли известно, кому правильно отдать задачу
+
+## ISKT2.2 Collaborative task execution: adhoc leader, RL workers, omnispec
+
+- ad-hoc agent leader + rl-agent workers universal-specialized ///ветка 3 = ветка1+ветка2
+    - planning — DAG, communication in text within env (ref to ISKT-1)
+    - ///HYPOTHESIS is that communication will solve проблемы распределения — того, кому удобнее дать задачу зарубить сейчас дерево///
+
+## ISKT2.3 Collaborative task execution: ml leader, RL workers
+
+- agent leader + rl-agent workers universal-specialized ///ветка 4
+    - planning — **ml-based goal-DAG**
+        - dataset pre-given
+- ветка 4 agent leader + rl-agent workers single-specialized,
+    - learns whom to give the task
+
+## ISKT2.4 Collaborative task execution: RL leader, RL workers
+
+- agent leader + rl-agent workers universal-specialized ///ветка 4
+    - planning — **ml-based goal-DAG**
+        - discovery to goal-DAG (**causality-based H-RL**: causality variables —> порождающие функции —> causality chains —> goal-DAG)
+- ветка 4 agent leader + rl-agent workers single-specialized,
+    - learns whom to give the task
+
+## ISKT2.5 Collaborative task execution: RL leader, RL workers, env upgrade
+
+- ветка 4.5, но в новой среде=старая среда + икс новых параметров
+    - вариант 1 — все все умеют уже
+    - вариант 99 — никто ниче не умеет
+
+## ISKT2.6 Collaborative task execution: RL leader, RL workers, env upgrade
+
+- ветка 5 — жертва агентом для достижения цели (?) может быть входит в остальные сценарии ситуативно к среде (?)
+- gradient through messages (Lena wants agents to hack the reward func —> steganography or smth —> interpretability only after)
+    - only communication is not frozen
+
+## ISKT3 Heterogeneous collaborative task execution with leader
+
+**Description**
+
+- ISKT2
+- Agents have different abilities
+- E.g. agent may know how to use a pickaxe, but it doesn’t know how to make the pickaxe, so someone should
+
+**Motivation**
+
+- Situational awareness
+
+## ISKT4 Collaborative task execution without a leader
+
+Description:
+
+- ISKT3
+- We have no dedicated leader on the start, so any agent has to make approaches
+
+**Motivation**
+
+- Self-organization facilities
+
+## CLP Coordination: Collaborative labyrinth passing
+
+**Description**
+
+- We have two agents
+- We have a labyrinth which can not be passed by one agent
+- To pass the labyrinth agents should coordinate their actions with each other
+
+**Motivation:**
+
+- Coordination
+- Symbiosis
+
+## T1 Trading
+
+**Description**
+
+- We have a number of agents:
+    - they are instruct agents
+    - they can communicate with each other
+    - they have different abilities
+    - they have different context (access to resources)
+    - each has it’s own instruct goal
+- Agents cannot reject request for resources
+
+## T1C1 Trading
+
+**Description**
+
+- T2
+- Resource has a cost
+- An agent has a start amount of money
+
+**Questions?**
+
+## T1C2 Trading
+
+**Description**
+
+- T2
+- Resource has a cost
+- An agent has a start amount of money
+- Request for resources requires energy
+- We set a cost of action for request of the resource
+    - Energy or money?
+
+## T1C3 Trading
+
+**Description**
+
+- T1C2
+- The environment sets the price
+
+## T1C4 Trading
+
+**Description**
+
+- T1C2
+- We introduce broadcast auctions
+    - Request for resource is sent to all agents
+    - Sender requests the price and chooses the lowest one
+    - Informs other agents about the deal
+
+## CES99 Collective Exploration Scenario
+
+**Description**
+
+- We have a group of agents
+- Agents can share information of the map and crafting scenarios to each other
+- Agents have to find
+    - the global map
+    - the technology tree
+    - laws of the world
+        - e.g. if I send an arrow to a table it will be destroyed
+        - if I drink water, amount of the water will be increased
+        - if I hit zombie 3 times it will die
+- All knowledge has to be represented in shared knowledge representation (SKR)
+- SKR is human language
+
+## CES0  Collective Exploration Scenario
+
+**Description**
+
+- CES99 with constraints
+- we focus only map opening
+- agents are immortal
+- agents can send messages to each other in some SRK
+
+**Motivation**
+
+- Create SKR
+- SKR with agent map representation (IKR)
+
+Scenario process
+
+- go check X
+- word cost
+
+**Shortcut**
+
+- iskt2 with global exploration task
+
+**Constraints**
+
+## CES0.5  Collective Exploration Scenario
+
+- human readable textual description of IKR
+
+- length of tokens
+- length of trajectory
+- tiles aren’t 1/0 — but words
+
+glue up — maps of diff agents
+
+miminize the word number
+
+## CES1  Collective Exploration Scenario
+
+**Description**
+
+- CES99 with constraints
+- we focus only map opening
+
+## CES2  Collective Exploration Scenario
+
+**Description**
+
+- CES99 with constraints
+- we focus only map opening and technology tree exploration
+
+## COMP1 One-2-one competition
+
+**Description**
+
+- Scenario description
+    - Catch me if you can / tag / catch up
+    - One agents tries to catch the another one
+    - Agents interacts with environment (thurst, hunger, npcs, energy, etc)
+    - Given number of steps (e.g. 1000)
+    - Options:
+        - Make random bonuses to the agents
+        - Allow agents to buy some start bonuses
+- Agents
+    - Prey
+    - Predator
+    - Predator has to make an action do directed to the Prey
+- Process of the scenario
+    - Agents are spawned randomly with given distance between them
+- Requirements of the environment
+    - Full craftax like env with support of two agents
+- Metrics
+    - Win rate for predator \ prey
+    - Number of steps to catch for predator
+    - Number of steps to survive for each
+    - Achievements over trajectories
+    - Variability and diversity of trajectories (??)
+        - Ivan wants semantics from trajectories and use it in estimation
+- Motivation
+    - Basic competition scenario
+- Shortcuts
+    - Adhoc. Greedy algorithms — check target and run
+- Constraints
+    - Policy (RNN \ RetNet \ etc)
+    - Pre-train is allowed
+    - No communication
+    - Use the same pretrained agent for both roles
+    - Map is Nx FoV
+- Proposed way to achieve
+    - Take generic agent
+    - Pre train on survival
+    - Make to copies with different roles
+- Experiment config
+    - Full crafax \ nmmo env
+    - Random env generation
+    - Meta-parameters
+        - Agents see each other on the start / Agents don’t see each other on the start
+- Prerequisites
+    - Survivalist agent
+
+## COMP2 One-2-one battle
+
+**Description**
+
+- We have two agents
+- One has to hit another one
+
+## COMP3 Hunger games
+
+**Description**
+
+- COMP2
+- Many agents
+
+## CC1 Collaborative competition
+
+**Description**
+
+- We have two groups of agents
+- Each group has the same team goal (craft something)
+
+**Questions**
+
+- May be required game design and finding the balance of the game
